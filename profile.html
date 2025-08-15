@@ -1,0 +1,68 @@
+<!-- profile.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Profile - SkillOra</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="profile-container">
+  <h2>Complete Your Profile</h2>
+  <form>
+    <label>Full Name</label>
+    <input type="text" name="fullname" required>
+
+    <label>Profile Picture</label>
+    <input type="file" name="profile_pic" accept="image/*">
+
+    <label>Bio</label>
+    <textarea name="bio" rows="3"></textarea>
+
+    <label>Current Position</label>
+    <input type="text" name="position">
+
+    <label>Industry</label>
+    <select name="industry">
+      <option>Web Development</option>
+      <option>Graphic Design</option>
+      <option>Data Science</option>
+      <option>Cyber Security</option>
+      <option>AI & Machine Learning</option>
+      <option>Mobile App Development</option>
+      <option>Digital Marketing</option>
+    </select>
+
+    <label>Experience Level</label>
+    <select name="experience">
+      <option>Entry</option>
+      <option>Mid</option>
+      <option>Senior</option>
+    </select>
+
+    <label>Skills</label>
+    <div class="checkbox-group">
+      <input type="checkbox"> HTML
+      <input type="checkbox"> CSS
+      <input type="checkbox"> JavaScript
+      <input type="checkbox"> Python
+    </div>
+
+    <label>Preferred Mock Interview Subjects</label>
+    <div class="checkbox-group">
+      <input type="checkbox"> Web Development
+      <input type="checkbox"> Graphic Design
+      <input type="checkbox"> Data Science
+    </div>
+
+    <label>Availability</label>
+    <input type="datetime-local" name="availability">
+
+    <button id="btn" type="submit">Save Profile Changes</button>
+  </form>
+</div>
+
+</body>
+</html>
