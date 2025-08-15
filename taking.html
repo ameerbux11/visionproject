@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Interview Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .question-container {
+            transition: all 0.3s ease;
+        }
+        .option:hover {
+            transform: scale(1.02);
+        }
+        .progress-bar {
+            transition: width 1s linear;
+        }
+        .timer-pulse {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Main App Container -->
+    <div id="app" class="container mx-auto px-4 py-8">
+        <!-- Candidate Information Form (Page 1) -->
+        <div id="form-page" class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-indigo-700">Interview Portal</h1>
+                <p class="text-gray-600 mt-2">Please enter your details to begin the assessment</p>
+            </div>
+            
+            <form id="candidate-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="full-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="full-name" name="full-name" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" id="email" name="email" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    
+                    <div>
+                        <label for="position" class="block text-sm font-medium text-gray-700">Position Applying For</label>
+                        <select id="position" name="position" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                            <option value="">Select position</option>
+                            <option>Software Engineer</option>
+                            <option>Product Manager</option>
+                            <option>UX Designer</option>
+                            <option>Data Analyst</option>
+                            <option>DevOps Engineer</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="experience" class="block text-sm font-medium text-gray-700">Years of Experience</label>
+                        <select id="experience" name="experience" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                            <option value="">Select experience level</option>
+                            <option>0-1 years</option>
+                            <option>1-3 years</option>
+                            <option>3-5 years</option>
+                            <option>5+ years</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="resume" class="block text-sm font-medium text-gray-700">Resume (PDF only)</label>
+                        <input type="file" id="resume" name="resume" accept=".pdf"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="skills" class="block text-sm font-medium text-gray-700">Key Skills (comma separated)</label>
+                    <textarea id="skills" name="skills" rows="3" required
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border"
+                        placeholder="JavaScript, Python, React, etc."></textarea>
+                </div>
+                
+                <div class="flex items-center">
+                    <input id="consent" name="consent" type="checkbox" required
+                        class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                    <label for="consent" class="ml-2 block text-sm text-gray-700">
+                        I confirm that the information provided is accurate and consent to use this data for recruitment purposes.
+                    </label>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="px-6 py-3 bg-indigo-600 text-white font-medium rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300">
+                        Begin Assessment
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- MCQ Assessment Page (Initially hidden) -->
+        <div id="mcq-page" class="hidden max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-8">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800">Technical Assessment</h2>
+                    <p class="text-gray-600">Complete all questions within the time limit</p>
+                </div>
+                
+                <div id="timer" class="flex items-center space-x-2 bg-red-50 px-4 py-2 rounded-full text-red-600 timer-pulse">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    <span id="time-display">20:00</span>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="progress-bar bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-1">
+                    <span>Progress: <span id="progress-text">0</span>%</span>
+                    <span><span id="current-question">1</span> / <span id="total-questions">10</span> questions</span>
+                </div>
+            </div>
+            
+            <div id="question-container" class="question-container space-y-6">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            
+            <div class="flex justify-between mt-8">
+                <button id="prev-btn" class="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-md shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Previous
+                </button>
+                <button id="next-btn" class="px-6 py-2 bg-indigo-600 text-white font-medium rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300">
+                    Next
+                </button>
+                <button id="submit-btn" class="hidden px-6 py-2 bg-green-600 text-white font-medium rounded-md shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-300">
+                    Submit Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for the application -->
+    <script>
+        // Sample MCQ questions
+        const questions = [
+            {
+                question: "Which of the following is NOT a JavaScript data type?",
+                options: ["String", "Boolean", "Number", "Float"],
+                answer: 3,
+                explanation: "JavaScript has Number type but not Float - all numbers are floating point."
+            },
+            {
+                question: "What does CSS stand for?",
+                options: [
+                    "Cascading Style Sheets",
+                    "Creative Style Sheets",
+                    "Computer Style Sheets",
+                    "Colorful Style Sheets"
+                ],
+                answer: 0,
+                explanation: "CSS stands for Cascading Style Sheets."
+            },
+            {
+                question: "Which HTML tag is used to embed JavaScript?",
+                options: ["<javascript>", "<script>", "<js>", "<scripting>"],
+                answer: 1,
+                explanation: "The <script> tag is used to embed JavaScript in HTML documents."
+            },
+            {
+                question: "What is the purpose of the 'this' keyword in JavaScript?",
+                options: [
+                    "It refers to the current function.",
+                    "It refers to the parent function.",
+                    "It refers to the object it belongs to.",
+                    "It refers to the global object."
+                ],
+                answer: 2,
+                explanation: "'this' refers to the object it belongs to, and its value depends on how a function is called."
+            },
+            {
+                question: "Which method is used to add an element to the end of an array in JavaScript?",
+                options: ["push()", "pop()", "shift()", "unshift()"],
+                answer: 0,
+                explanation: "The push() method adds one or more elements to the end of an array."
+            },
+            {
+                question: "What does REST stand for in RESTful API?",
+                options: [
+                    "Representational State Transfer",
+                    "Remote Execution and State Transfer",
+                    "Representative Endpoint Standard Transfer",
+                    "Resource Execution Syntax Tree"
+                ],
+                answer: 0,
+                explanation: "REST stands for Representational State Transfer."
+            },
+            {
+                question: "Which CSS property is used to change the font of an element?",
+                options: ["font-family", "text-font", "font-style", "font-face"],
+                answer: 0,
+                explanation: "The font-family property specifies the font for an element."
+            },
+            {
+                question: "What is the output of typeof null in JavaScript?",
+                options: ["null", "undefined", "object", "string"],
+                answer: 2,
+                explanation: "typeof null returns 'object' which is a known quirk in JavaScript."
+            },
+            {
+                question: "What does the '=== ' operator do in JavaScript?",
+                options: [
+                    "Checks equality without type coercion",
+                    "Checks equality with type coercion",
+                    "Assigns a value to a variable",
+                    "Checks if both values are true"
+                ],
+                answer: 0,
+                explanation: "The '===' operator checks for strict equality without type coercion."
+            },
+            {
+                question: "Which of these is NOT a valid React hook?",
+                options: ["useState", "useEffect", "useComponent", "useReducer"],
+                answer: 2,
+                explanation: "useComponent is not a valid React hook (as of React 17)."
+            }
+        ];
+
+        // Candidate information
+        let candidateData = {};
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let timeLeft = 20 * 60; // 20 minutes in seconds
+        let timerInterval;
+
+        // DOM Elements
+        const formPage = document.getElementById('form-page');
+        const mcqPage = document.getElementById('mcq-page');
+        const candidateForm = document.getElementById('candidate-form');
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const currentQuestionDisplay = document.getElementById('current-question');
+        const totalQuestionsDisplay = document.getElementById('total-questions');
+        const timeDisplay = document.getElementById('time-display');
+
+        // Initialize the application
+        function init() {
+            // Set total questions count
+            totalQuestionsDisplay.textContent = questions.length;
+            
+            // Form submission handler
+            candidateForm.addEventListener('submit', handleFormSubmit);
+            
+            // Navigation button handlers
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', submitAssessment);
+        }
+
+        // Handle form submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            candidateData = {
+                name: document.getElementById('full-name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                position: document.getElementById('position').value,
+                experience: document.getElementById('experience').value,
+                skills: document.getElementById('skills').value.split(',').map(skill => skill.trim()),
+                resume: document.getElementById('resume').value
+            };
+            
+            // Switch to MCQ page
+            formPage.classList.add('hidden');
+            mcqPage.classList.remove('hidden');
+            
+            // Initialize MCQ assessment
+            displayQuestion(currentQuestionIndex);
+            startTimer();
+        }
+
+        // Display a question
+        function displayQuestion(index) {
+            // Update navigation buttons
+            prevBtn.disabled = index === 0;
+            nextBtn.classList.toggle('hidden', index === questions.length - 1);
+            submitBtn.classList.toggle('hidden', index !== questions.length - 1);
+            
+            // Update progress
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = Math.round(progress);
+            currentQuestionDisplay.textContent = index + 1;
+            
+            // Display the question
+            const question = questions[index];
+            questionContainer.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-medium text-gray-800 mb-4">${question.question}</h3>
+                    <div class="space-y-3">
+                        ${question.options.map((option, i) => `
+                            <label class="option flex items-center space-x-3 p-3 rounded-md cursor-pointer transition-all ${answers[index] === i ? 'bg-indigo-50 border border-indigo-200' : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'}">
+                                <input type="radio" name="answer" value="${i}" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                                    ${answers[index] === i ? 'checked' : ''} data-question-index="${index}">
+                                <span class="text-gray-700">${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to options
+            document.querySelectorAll('input[name="answer"]').forEach(radio => {
+                radio.addEventListener('change', saveAnswer);
+            });
+        }
+
+        // Save the selected answer
+        function saveAnswer(e) {
+            const questionIndex = parseInt(e.target.dataset.questionIndex);
+            answers[questionIndex] = parseInt(e.target.value);
+            
+            // Update the UI for the selected option
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                const radio = option.querySelector('input[type="radio"]');
+                if (radio.checked) {
+                    option.classList.add('bg-indigo-50', 'border-indigo-200');
+                    option.classList.remove('bg-gray-50', 'border-gray-200');
+                } else {
+                    option.classList.remove('bg-indigo-50', 'border-indigo-200');
+                    option.classList.add('bg-gray-50', 'border-gray-200');
+                }
+            });
+        }
+
+        // Show previous question
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+            }
+        }
+
+        // Show next question
+        function showNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+            }
+        }
+
+        // Start the timer
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAssessment(true);
+                }
+                
+                // Flash when under 5 minutes
+                const timerElement = document.getElementById('timer');
+                if (timeLeft <= 300 && timeLeft % 2 === 0) {
+                    timerElement.classList.add('bg-red-100');
+                } else {
+                    timerElement.classList.remove('bg-red-100');
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Submit the assessment
+        function submitAssessment(timeout = false) {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            let score = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (answers[i] === questions[i].answer) {
+                    score++;
+                }
+            }
+            
+            // Prepare results
+            const results = {
+                candidate: candidateData,
+                score: score,
+                percentage: (score / questions.length) * 100,
+                totalQuestions: questions.length,
+                answers: questions.map((q, i) => ({
+                    question: q.question,
+                    selectedOption: q.options[answers[i]] || 'Not answered',
+                    correctAnswer: q.options[q.answer],
+                    isCorrect: answers[i] === q.answer,
+                    explanation: q.explanation
+                })),
+                timeCompleted: new Date().toLocaleString(),
+                timeoutOccurred: timeout
+            };
+            
+            // In a real app, you would send results to the server here
+            console.log('Assessment results:', results);
+            
+            // Show completion (in a real app, you might redirect or show results)
+            questionContainer.innerHTML = `
+                <div class="bg-white p-8 rounded-lg shadow-sm text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <h3 class="mt-3 text-lg font-medium text-gray-900">Assessment Complete!</h3>
+                    <div class="mt-4 bg-gray-50 p-4 rounded-md">
+                        <p class="text-sm text-gray-600">
+                            You answered <span class="font-bold">${score} out of ${questions.length}</span> questions correctly
+                            (${Math.round(results.percentage)}%).
+                        </p>
+                    </div>
+                    <div class="mt-6">
+                        <button onclick="window.location.reload()" class="px-4 py-2 bg-indigo-600 text-white font-medium rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Start New Assessment
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Hide navigation buttons
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'none';
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
